@@ -12,10 +12,19 @@ case $- in
       *) return;;
 esac
 
-# If the terminal is "dumb" (which Emacs TRAMP uses), set a simple prompt and exit early.
+# If the terminal is "dumb" (used by Emacs TRAMP and Emacs M-x shell/comint):
+# - For TRAMP (and other non-comint dumb terminals), keep a bare '$ ' prompt
+#   and exit early so TRAMP prompt detection never hangs.
+# - For Emacs M-x shell (INSIDE_EMACS contains "comint"), continue loading
+#   .bashrc and set a plain git-aware PS1 below instead of oh-my-posh.
 if [ "${TERM:-}" = "dumb" ]; then
-    PS1='$ '
-    return
+    case "${INSIDE_EMACS:-}" in
+        *comint*) ;;
+        *)
+            PS1='$ '
+            return
+            ;;
+    esac
 fi
 
 # --- History & shell options ----------------------------------------------
@@ -317,8 +326,17 @@ rc-check() {
     return "$missing"
 }
 
-# --- Prompt (oh-my-posh) --------------------------------------------------
-if command -v oh-my-posh >/dev/null 2>&1; then
+# --- Prompt (oh-my-posh, or git-aware PS1 for Emacs M-x shell) -------------
+if [ "${TERM:-}" = "dumb" ]; then
+    _rc_git_branch() {
+        command -v git >/dev/null 2>&1 || return 0
+        local branch
+        branch=$(git symbolic-ref --quiet --short HEAD 2>/dev/null \
+            || git rev-parse --short HEAD 2>/dev/null) || return 0
+        [ -n "$branch" ] && printf ' (%s)' "$branch"
+    }
+    PS1='\[\033[01;32m\]\u@\h\[\033[00m\]:\[\033[01;34m\]\w\[\033[01;33m\]$(_rc_git_branch)\[\033[00m\]\$ '
+elif command -v oh-my-posh >/dev/null 2>&1; then
     if [ -r "$HOME/.config/oh-my-posh/catppuccin.omp.json" ]; then
         _omp_cfg="$HOME/.config/oh-my-posh/catppuccin.omp.json"
     elif [ -n "${POSH_THEMES_PATH:-}" ] && [ -r "$POSH_THEMES_PATH/catppuccin.omp.json" ]; then

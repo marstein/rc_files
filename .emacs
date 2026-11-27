@@ -15,7 +15,7 @@
    '(alabaster-themes casual-bookmarks casual-calc casual-dired
                       casual-ibuffer casual-info casual-isearch
                       casual-re-builder casual-suite consult
-                      display-theme faff-theme horoscope json-mode
+                      display-theme eat faff-theme horoscope json-mode
                       magit marginalia markdown-preview-mode
                       solarized-theme treesit-auto use-package vertico
                       yaml-mode))
@@ -63,6 +63,12 @@
 
 (use-package consult)
 (use-package magit)
+(use-package eat
+  :custom
+  (eat-kill-buffer-on-exit t))
+(use-package ansi-color
+  :ensure nil
+  :hook (shell-mode . ansi-color-for-comint-mode-on))
 (use-package casual-suite)
 
 (use-package treesit-auto
