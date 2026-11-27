@@ -1,0 +1,51 @@
+model = "gpt-6-luna"
+model_reasoning_effort = "medium"
+service_tier = "default"
+approvals_reviewer = "user"
+
+# Note: Codex CLI manages its status line natively (Oh My Posh does not have a
+# `codex` statusline provider). Adjust items interactively anytime via `/statusline`.
+[tui]
+screen_reader_detection_done = true
+status_line = [
+  "current-dir",
+  "git-branch",
+  "branch-changes",
+  "model-with-reasoning",
+  "fast-mode",
+  "context-used",
+  "five-hour-limit",
+  "weekly-limit"
+]
+
+[features]
+hooks = true
+
+[mcp_servers.jbcontext]
+command = "jbcontext"
+args = ["mcp"]
+
+# jbcontext-hook:SessionStart:start
+[[hooks.SessionStart]]
+matcher = "startup|resume"
+
+[[hooks.SessionStart.hooks]]
+type = "command"
+command = "sh -c '/home/martin/.jbcontext/bin/jbcontext_binary index --silent --only-incremental >/dev/null 2>&1 &'"
+statusMessage = "jbcontext: kicking off background index"
+timeout = 2
+# jbcontext-hook:SessionStart:end
+
+# jbcontext-hook:SessionEnd:start
+[[hooks.SessionEnd]]
+
+[[hooks.SessionEnd.hooks]]
+type = "command"
+command = "sh -c 'jbcontext index --silent --only-incremental >/dev/null 2>&1 &'"
+timeout = 2
+
+[[hooks.SessionEnd.hooks]]
+type = "command"
+command = "sh -c 'exec 3<&0; jbcontext __session-end <&3 3<&- >/dev/null 2>&1 &'"
+timeout = 2
+# jbcontext-hook:SessionEnd:end

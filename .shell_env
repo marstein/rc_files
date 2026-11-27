@@ -1,0 +1,161 @@
+# ~/.shell_env: POSIX-compatible environment and PATH setup.
+# Sourced by ~/.profile (login shells) and ~/.bashrc (if not already loaded).
+# Keep strictly POSIX sh compatible (no bashisms) so sh/dash/zsh can source it too.
+
+# Guard against running twice within the same shell (e.g. .profile -> .bashrc).
+# Intentionally NOT exported so child shells re-apply ordering if /etc/profile
+# (e.g. macOS path_helper) resets PATH; path_prepend/path_append prevent duplicates.
+if [ -z "${_SHELL_ENV_LOADED:-}" ]; then
+    _SHELL_ENV_LOADED=1
+
+    # Detect platform: wsl | linux | macos | gitbash | unknown
+    case "$(uname -s 2>/dev/null)" in
+        Darwin)
+            _SHELL_OS="macos"
+            ;;
+        MINGW*|MSYS*|CYGWIN*)
+            _SHELL_OS="gitbash"
+            ;;
+        Linux)
+            if [ -n "${WSL_DISTRO_NAME:-}" ] || grep -qi microsoft /proc/version 2>/dev/null; then
+                _SHELL_OS="wsl"
+            else
+                _SHELL_OS="linux"
+            fi
+            ;;
+        *)
+            _SHELL_OS="unknown"
+            ;;
+    esac
+    export _SHELL_OS
+
+    path_prepend() {
+        [ -d "$1" ] || return 0
+        case ":$PATH:" in
+            *":$1:"*) ;;
+            *) PATH="$1:$PATH" ;;
+        esac
+    }
+
+    path_append() {
+        [ -d "$1" ] || return 0
+        case ":$PATH:" in
+            *":$1:"*) ;;
+            *) PATH="$PATH:$1" ;;
+        esac
+    }
+
+    # --- Homebrew (macOS) -------------------------------------------------
+    if [ "$_SHELL_OS" = "macos" ]; then
+        if [ -x /opt/homebrew/bin/brew ]; then
+            eval "$(/opt/homebrew/bin/brew shellenv)"
+        elif [ -x /usr/local/bin/brew ]; then
+            eval "$(/usr/local/bin/brew shellenv)"
+        fi
+    fi
+
+    # --- Standard user & system bin directories ---------------------------
+    path_prepend "/usr/local/bin"
+    path_prepend "$HOME/.local/bin"
+    path_prepend "$HOME/bin"
+    path_append "$HOME/.jbcontext/bin"
+    path_append "$HOME/go/bin"
+
+    # JetBrains Toolbox scripts (OS-specific locations)
+    case "$_SHELL_OS" in
+        macos)
+            path_append "$HOME/Library/Application Support/JetBrains/Toolbox/scripts"
+            ;;
+        gitbash)
+            [ -n "${LOCALAPPDATA:-}" ] && path_append "$LOCALAPPDATA/JetBrains/Toolbox/scripts"
+            path_append "$HOME/AppData/Local/JetBrains/Toolbox/scripts"
+            ;;
+        *)
+            path_append "$HOME/.local/share/JetBrains/Toolbox/scripts"
+            ;;
+    esac
+
+    # --- Language toolchains ----------------------------------------------
+    # Rust / Cargo
+    [ -f "$HOME/.cargo/env" ] && . "$HOME/.cargo/env"
+
+    # .NET (prefer user install)
+    if [ -d "$HOME/.dotnet" ]; then
+        export DOTNET_ROOT="$HOME/.dotnet"
+        path_prepend "$DOTNET_ROOT"
+    fi
+
+    # Java
+    if [ -z "${JAVA_HOME:-}" ]; then
+        if [ -d "$HOME/.jdks/openjdk-22.0.2" ]; then
+            export JAVA_HOME="$HOME/.jdks/openjdk-22.0.2"
+        elif [ "$_SHELL_OS" = "macos" ] && [ -x /usr/libexec/java_home ]; then
+            _jh=$(/usr/libexec/java_home 2>/dev/null || true)
+            [ -n "$_jh" ] && export JAVA_HOME="$_jh"
+            unset _jh
+        fi
+    fi
+    [ -n "${JAVA_HOME:-}" ] && path_prepend "$JAVA_HOME/bin"
+
+    # Optional Linux/WSL tools
+    [ -d "/usr/share/maven" ] && export M2_HOME="/usr/share/maven"
+    [ -x "/usr/bin/llvm-config-14" ] && export LLVM_CONFIG_PATH="/usr/bin/llvm-config-14"
+    path_prepend "/opt/lampp/bin"
+
+    # --- Node.js (nvm default on PATH without full nvm startup cost) ------
+    export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
+    if [ -r "$NVM_DIR/alias/default" ] && [ -d "$NVM_DIR/versions/node" ]; then
+        _nvm_alias=$(tr -d '[:space:]' < "$NVM_DIR/alias/default")
+        # Resolve one level of named alias (e.g. lts/* -> lts/jod -> v22.x)
+        case "$_nvm_alias" in
+            lts/*)
+                _nvm_lts_file="$NVM_DIR/alias/$_nvm_alias"
+                if [ "$_nvm_alias" = "lts/*" ] && [ -r "$NVM_DIR/alias/lts/default" ]; then
+                    _nvm_lts_file="$NVM_DIR/alias/lts/default"
+                fi
+                [ -r "$_nvm_lts_file" ] && _nvm_alias=$(tr -d '[:space:]' < "$_nvm_lts_file")
+                unset _nvm_lts_file
+                ;;
+        esac
+        _nvm_alias=${_nvm_alias#v}
+        if [ -d "$NVM_DIR/versions/node/v$_nvm_alias" ]; then
+            _nvm_dir="$NVM_DIR/versions/node/v$_nvm_alias"
+        elif [ "$_nvm_alias" = "node" ] || [ "$_nvm_alias" = "default" ]; then
+            _nvm_dir=$(ls -d "$NVM_DIR/versions/node/v"* 2>/dev/null \
+                | sed 's|.*/v||' | sort -t. -k1,1n -k2,2n -k3,3n | tail -n 1)
+            [ -n "$_nvm_dir" ] && _nvm_dir="$NVM_DIR/versions/node/v$_nvm_dir"
+        else
+            _nvm_ver=$(ls -d "$NVM_DIR/versions/node/v$_nvm_alias".* 2>/dev/null \
+                | sed 's|.*/v||' | sort -t. -k1,1n -k2,2n -k3,3n | tail -n 1)
+            [ -n "$_nvm_ver" ] && _nvm_dir="$NVM_DIR/versions/node/v$_nvm_ver"
+            unset _nvm_ver
+        fi
+        if [ -n "${_nvm_dir:-}" ] && [ -x "$_nvm_dir/bin/node" ]; then
+            path_prepend "$_nvm_dir/bin"
+        fi
+        unset _nvm_alias _nvm_dir
+    fi
+
+    # fnm fallback (only add to PATH if installed)
+    path_prepend "$HOME/.local/share/fnm"
+
+    # --- AWS --------------------------------------------------------------
+    export AWS_PROFILE="${AWS_PROFILE:-default}"
+    export AWS_DEFAULT_REGION="${AWS_DEFAULT_REGION:-us-west-1}"
+    if [ "$_SHELL_OS" = "wsl" ]; then
+        # ~/.aws may be symlinked to the Windows profile. Keep `aws login` token cache
+        # separate per OS so Windows and WSL CLI versions don't invalidate each other.
+        export AWS_LOGIN_CACHE_DIRECTORY="$HOME/.aws-wsl-login-cache"
+    fi
+
+    # --- WSL runtime dir fixup --------------------------------------------
+    if [ "$_SHELL_OS" = "wsl" ]; then
+        export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:=/run/user/$(id -u)}"
+        if [ -d "$XDG_RUNTIME_DIR" ] && [ -O "$XDG_RUNTIME_DIR" ]; then
+            chmod 700 "$XDG_RUNTIME_DIR" 2>/dev/null || true
+        fi
+    fi
+
+    export PATH
+    unset -f path_prepend path_append
+fi

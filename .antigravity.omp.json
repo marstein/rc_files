@@ -1,0 +1,45 @@
+{
+  "$schema": "https://raw.githubusercontent.com/JanDeDobbeleer/oh-my-posh/main/themes/schema.json",
+  "version": 4,
+  "blocks": [
+    {
+      "type": "prompt",
+      "alignment": "left",
+      "segments": [
+        {
+          "type": "path",
+          "style": "plain",
+          "foreground": "#61AFEF",
+          "template": " {{ .Path }} ",
+          "options": { "style": "agnoster_short", "max_depth": 3 }
+        },
+        {
+          "type": "git",
+          "style": "plain",
+          "foreground": "#98C379",
+          "foreground_templates": [
+            "{{ if or (.Working.Changed) (.Staging.Changed) }}#E5C07B{{ end }}",
+            "{{ if or (gt .Ahead 0) (gt .Behind 0) }}#C678DD{{ end }}"
+          ],
+          "template": " {{ .HEAD }}{{ if .Working.Changed }}  {{ .Working.String }}{{ end }}{{ if .Staging.Changed }}  {{ .Staging.String }}{{ end }} ",
+          "options": { "fetch_status": true, "branch_max_length": 30 }
+        },
+        {
+          "type": "antigravity",
+          "style": "plain",
+          "foreground": "#D19A66",
+          "template": "│ ✦ {{ .Model.DisplayName }} "
+        },
+        {
+          "type": "antigravity",
+          "style": "plain",
+          "foreground": "#56B6C2",
+          "foreground_templates": [
+            "{{ if ge (.TokenUsagePercent | int) 80 }}#E06C75{{ else if ge (.TokenUsagePercent | int) 60 }}#E5C07B{{ end }}"
+          ],
+          "template": "│ ctx {{ .TokenGaugeUsed }} {{ .TokenUsagePercent }}% "
+        }
+      ]
+    }
+  ]
+}

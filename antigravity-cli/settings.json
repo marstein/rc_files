@@ -1,0 +1,6 @@
+{
+  "statusLine": {
+    "type": "command",
+    "command": "oh-my-posh antigravity --config ~/.antigravity.omp.json"
+  }
+}

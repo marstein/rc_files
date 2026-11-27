@@ -1,0 +1,5 @@
+# Never commit backup archives (which may include ~/.ssh private keys)
+*.tar.gz
+*.tgz
+*.zip
+dotfiles-backup-*
