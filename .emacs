@@ -12,13 +12,13 @@
      default))
  '(inhibit-startup-screen t)
  '(package-selected-packages
-   '(alabaster-themes casual-bookmarks casual-calc casual-dired
-                      casual-ibuffer casual-info casual-isearch
-                      casual-re-builder casual-suite consult
-                      display-theme eat faff-theme horoscope json-mode
-                      magit marginalia markdown-preview-mode
-                      solarized-theme treesit-auto use-package vertico
-                      yaml-mode))
+   '(0blayout alabaster-themes casual-bookmarks casual-calc casual-dired
+	      casual-ibuffer casual-info casual-isearch
+	      casual-re-builder casual-suite consult display-theme
+	      faff-theme horoscope json-mode magit magit-gh
+	      magit-gh-pulls magit-gha-badge marginalia
+	      markdown-preview-mode solarized-theme treesit-auto
+	      use-package vertico yaml-mode))
  '(xterm-mouse-mode t)
  '(xterm-mouse-utf-8 t))
 
@@ -27,7 +27,7 @@
  ;; If you edit it by hand, you could mess it up, so be careful.
  ;; Your init file should contain only one such instance.
  ;; If there is more than one, they won't work right.
- '(default ((t (:family "Consolas" :slant normal :weight regular :height 150 :width normal)))))
+ '(default ((t (:family "Consolas" :foundry "MS  " :slant normal :weight regular :height 120 :width normal)))))
 
 ;;; Early init / startup
 (setq inhibit-startup-screen t)
