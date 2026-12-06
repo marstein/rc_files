@@ -2,5 +2,8 @@
   "statusLine": {
     "type": "command",
     "command": "oh-my-posh antigravity --config ~/.antigravity.omp.json"
-  }
+  },
+  "terminal.integrated.fontFamily": "'JetBrainsMono Nerd Font', 'Fira Code', monospace",
+  "terminal.integrated.fontSize": 14,
+  "terminal.integrated.lineHeight": 1.2
 }

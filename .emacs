@@ -6,17 +6,20 @@
  ;; If you edit it by hand, you could mess it up, so be careful.
  ;; Your init file should contain only one such instance.
  ;; If there is more than one, they won't work right.
+ '(custom-enabled-themes '(solarized-duskfox))
  '(custom-safe-themes
-   '("cbe7f2b12e2739b720225769cdc3a69dfb8a31544d5f86960a3fbdae4c58c0b8"
+   '("f7f98d620ddcbd718f95b7400f7dd0e505150718913cfa95fffb37cbffaab063"
+     "f863baf112b043a1d9924abe387c96639af2fa74c4f681766cf0909f0ae51fa4"
+     "cbe7f2b12e2739b720225769cdc3a69dfb8a31544d5f86960a3fbdae4c58c0b8"
      "2b0fcc7cc9be4c09ec5c75405260a85e41691abb1ee28d29fcd5521e4fca575b"
      default))
  '(inhibit-startup-screen t)
  '(package-selected-packages
    '(0blayout alabaster-themes casual-bookmarks casual-calc casual-dired
 	      casual-ibuffer casual-info casual-isearch
-	      casual-re-builder casual-suite consult display-theme
+	      casual-re-builder casual-suite consult display-theme eat
 	      faff-theme horoscope json-mode magit magit-gh
-	      magit-gh-pulls magit-gha-badge marginalia
+	      magit-gh-pulls magit-gha-badge marginalia markdown-mode
 	      markdown-preview-mode solarized-theme treesit-auto
 	      use-package vertico yaml-mode))
  '(xterm-mouse-mode t)

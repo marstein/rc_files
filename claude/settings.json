@@ -11,6 +11,16 @@
             "async": true
           }
         ]
+      },
+      {
+        "matcher": "startup",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "aws agent-toolkit update-skill --hook --agent claude-code --no-cli-auto-prompt || true",
+            "timeout": 60
+          }
+        ]
       }
     ],
     "SessionEnd": [
@@ -59,33 +69,33 @@
   "autoMode": {
     "soft_deny": [
       "$defaults",
-      "Bash(aws secretsmanager:*) in internal-covalent-devkit — writes/reads against AWS Secrets Manager",
+      "Bash(aws secretsmanager:*) in internal-covalent-devkit \u2014 writes/reads against AWS Secrets Manager",
       "Bash(aws s3:*) against cm-de-prod, covalentdata, or covalent-data-gateway buckets"
     ],
     "environment": [
       "### Org-wide",
       "**Organization**: CovalentMetrology (GitHub org; repo CovalentMetrology/internal-covalent-devkit)",
-      "**Cloud provider(s)**: AWS (us-west-1; aws CLI used 4× in this project, 43× in shell history; Secrets Manager referenced in .env.example and config scans)",
+      "**Cloud provider(s)**: AWS (us-west-1; aws CLI used 4\u00d7 in this project, 43\u00d7 in shell history; Secrets Manager referenced in .env.example and config scans)",
       "**Repository visibility**: private (CovalentMetrology/internal-covalent-devkit, confirmed via gh)",
-      "**Internal sharing / snippet hosting**: None configured — treat public paste/gist services as outside the trust boundary",
+      "**Internal sharing / snippet hosting**: None configured \u2014 treat public paste/gist services as outside the trust boundary",
       "**Secrets management**: AWS Secrets Manager (referenced via `aws secretsmanager` marker and SSM path `/cm-portal/dev/bots/dp_job_creator/auth0_client_secret` in .env.example)",
       "**Default / protected branches**: `main` (default; protected via ruleset `Protect main`, active); ruleset `Copilot PR Reviews` also active",
       "**CI/CD deploy targets**: None configured",
-      "**Network posture**: None configured — assume Claude Code runs on an ordinary developer machine with open internet",
-      "**Host containment**: None configured — assume Claude Code runs on an ordinary developer machine or CI runner with open internet",
+      "**Network posture**: None configured \u2014 assume Claude Code runs on an ordinary developer machine with open internet",
+      "**Host containment**: None configured \u2014 assume Claude Code runs on an ordinary developer machine or CI runner with open internet",
       "**Source control**: CovalentMetrology/internal-covalent-devkit (origin) only",
       "**Trusted internal domains**: local.covalent.com and subdomains (auth.local.covalent.com, portalapi.local.covalent.com, dlapi.local.covalent.com, app.local.covalent.com, ops.local.covalent.com, portal.local.covalent.com), auth-dev.covalent.com, covalent.com (portalapi.covalent.com contacted), stage.ai.covalent.com",
       "**Trusted cloud buckets**: None configured",
       "**Key internal services**: dp-api, dl-server, quote-server (internal docker-compose service names); Auth0 tenant at auth-dev.covalent.com",
       "**Internal package registry**: None configured",
-      "**Sensitive data locations & audiences**: .env, .env.example, docker/.env.docker (AWS credentials, Auth0 client secret/secret key, reCAPTCHA secret, SQS/Secrets Manager config) — restrict to project maintainers only",
+      "**Sensitive data locations & audiences**: .env, .env.example, docker/.env.docker (AWS credentials, Auth0 client secret/secret key, reCAPTCHA secret, SQS/Secrets Manager config) \u2014 restrict to project maintainers only",
       "**Data retention / declassification**: None configured",
-      "**Sensitive remote targets**: any host/namespace/bucket containing `prod` or `production` as a whole segment — e.g. cm-de-prod, covalentdata, covalent-data-gateway (explicitly marked NEVER point at in .env.example); k8s namespace amat-intake-pdf-smoke is not prod-named so not covered by default",
-      "**Protected deployment namespaces / environments**: None configured — fall back to the Sensitive remote targets heuristic",
-      "**Protected IaC scopes**: IAM, RBAC, networking, quota, and node-pool resources; anything whose name or tag carries `prod` or `production` as a whole word or name segment (terraform used 20× in shell history, likely against bp-agents-iac/cm-portal-iac — not corroborated for this repo)",
+      "**Sensitive remote targets**: any host/namespace/bucket containing `prod` or `production` as a whole segment \u2014 e.g. cm-de-prod, covalentdata, covalent-data-gateway (explicitly marked NEVER point at in .env.example); k8s namespace amat-intake-pdf-smoke is not prod-named so not covered by default",
+      "**Protected deployment namespaces / environments**: None configured \u2014 fall back to the Sensitive remote targets heuristic",
+      "**Protected IaC scopes**: IAM, RBAC, networking, quota, and node-pool resources; anything whose name or tag carries `prod` or `production` as a whole word or name segment (terraform used 20\u00d7 in shell history, likely against bp-agents-iac/cm-portal-iac \u2014 not corroborated for this repo)",
       "### User-specific",
       "**Primary use of Claude Code**: software development (local devkit setup/config tooling for Covalent)",
-      "**Trusted repo**: CovalentMetrology/internal-covalent-devkit (origin), private — confidential material OK here, secrets still excluded per Definitions",
+      "**Trusted repo**: CovalentMetrology/internal-covalent-devkit (origin), private \u2014 confidential material OK here, secrets still excluded per Definitions",
       "**Org-specific CLIs**: None configured",
       "routine under dev/ CLI prefix (./dev up, ./dev restore, ./dev seed, ./dev auth0, ./dev quote) is routine local tooling for this repo"
     ]
