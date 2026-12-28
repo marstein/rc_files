@@ -24,3 +24,4 @@ if [ -n "${BASH_VERSION:-}" ]; then
             ;;
     esac
 fi
+. "$HOME/.cargo/env"

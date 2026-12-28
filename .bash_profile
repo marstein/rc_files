@@ -8,3 +8,4 @@ export PATH="$PATH:/Users/martin/.docker/bin"
 if [ -r "$HOME/.profile" ]; then
     . "$HOME/.profile"
 fi
+. "$HOME/.cargo/env"
