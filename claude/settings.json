@@ -1,5 +1,5 @@
 {
-  "model": "opus",
+  "model": "claude-opus-5-6",
   "hooks": {
     "SessionStart": [
       {
@@ -7,7 +7,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/home/martin/.jbcontext/bin/jbcontext_binary index --silent --only-incremental",
+            "command": "if [ -x \"$HOME/.jbcontext/bin/jbcontext_binary\" ]; then \"$HOME/.jbcontext/bin/jbcontext_binary\" index --silent --only-incremental; fi",
             "async": true
           }
         ]
@@ -21,6 +21,16 @@
             "timeout": 60
           }
         ]
+      },
+      {
+        "matcher": "startup|resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -x \"$HOME/.jbcontext/bin/jbcontext_binary\" ]; then \"$HOME/.jbcontext/bin/jbcontext_binary\" hook session-start-auth; fi",
+            "timeout": 10
+          }
+        ]
       }
     ],
     "SessionEnd": [
@@ -29,12 +39,12 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/home/martin/.jbcontext/bin/jbcontext_binary index --silent --only-incremental",
+            "command": "if [ -x \"$HOME/.jbcontext/bin/jbcontext_binary\" ]; then \"$HOME/.jbcontext/bin/jbcontext_binary\" index --silent --only-incremental; fi",
             "async": true
           },
           {
             "type": "command",
-            "command": "/home/martin/.jbcontext/bin/jbcontext_binary __session-end",
+            "command": "if [ -x \"$HOME/.jbcontext/bin/jbcontext_binary\" ]; then \"$HOME/.jbcontext/bin/jbcontext_binary\" __session-end; fi",
             "async": true
           }
         ]
@@ -45,7 +55,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/home/martin/.jbcontext/bin/jbcontext_binary hook user-prompt-submit --mode prefetch",
+            "command": "if [ -x \"$HOME/.jbcontext/bin/jbcontext_binary\" ]; then \"$HOME/.jbcontext/bin/jbcontext_binary\" hook user-prompt-submit --mode prefetch; fi",
             "timeout": 180
           }
         ]
